@@ -16,7 +16,7 @@ from geocausal.aware import AwareSelector
 from geocausal.config import ExperimentConfig
 from geocausal.decision import decide
 from geocausal.dgp import TruthRecord, generate_world
-from geocausal.diagnostics import diagnostic_features
+from geocausal.diagnostics.features import features_by_method
 from geocausal.estimators import Estimate, estimate_all
 
 METHODS = (
@@ -131,8 +131,9 @@ def run_development(
             np.nansum(world.outcomes[:, : config.pre_days]) * 0.01,
             abs(truth.itt_total),
         )
+        diagnostics = features_by_method(world, estimates)
         for method_id, estimate in estimates.items():
-            features = diagnostic_features(world, method_id)
+            features = diagnostics[method_id]
             feature_rows.append(features)
             losses.append(_loss(estimate, truth, scale))
             rows.append(
@@ -187,7 +188,9 @@ def run_null(root: Path, config: ExperimentConfig, protocol_id: str) -> dict[str
             scenario_id="S00",
             effect_scale=0.0,
         )
-        for method_id, estimate in estimate_all(world).items():
+        estimates = estimate_all(world)
+        diagnostics = features_by_method(world, estimates)
+        for method_id, estimate in estimates.items():
             rows.append(
                 _estimator_row(
                     protocol_id=protocol_id,
@@ -196,7 +199,7 @@ def run_null(root: Path, config: ExperimentConfig, protocol_id: str) -> dict[str
                     world_id=world_id,
                     truth=truth,
                     estimate=estimate,
-                    diagnostics=diagnostic_features(world, method_id),
+                    diagnostics=diagnostics[method_id],
                 )
             )
     frame = pd.DataFrame(rows)
@@ -227,7 +230,7 @@ def run_qualification(
             effect_scale=(0.0, 0.025, 0.05, 0.075)[index % 4],
         )
         estimates = estimate_all(world)
-        features = {method: diagnostic_features(world, method) for method in METHODS}
+        features = features_by_method(world, METHODS)
         selection = selector.select(features)
         selected = (
             None if selection.abstained else estimates[selection.selected_method or ""]
@@ -293,7 +296,9 @@ def run_ood_estimator_benchmark(
             scenario_id="S13",
             effect_scale=(0.0, 0.025, 0.05, 0.075)[index % 4],
         )
-        for method, estimate in estimate_all(world).items():
+        estimates = estimate_all(world)
+        diagnostics = features_by_method(world, estimates)
+        for method, estimate in estimates.items():
             rows.append(
                 _estimator_row(
                     protocol_id=protocol_id,
@@ -302,7 +307,7 @@ def run_ood_estimator_benchmark(
                     world_id=world.world_id,
                     truth=truth,
                     estimate=estimate,
-                    diagnostics=diagnostic_features(world, method),
+                    diagnostics=diagnostics[method],
                 )
             )
     frame = pd.DataFrame(rows)
@@ -326,8 +331,17 @@ def run_ood_estimator_benchmark(
 
 def _bootstrap_ci(values: np.ndarray, seed: int) -> tuple[float, float]:
     rng = np.random.default_rng(seed)
-    indices = rng.integers(0, len(values), size=(2000, len(values)))
-    means = values[indices].mean(axis=1)
+    means = np.empty(
+        2000, dtype=values.dtype if values.dtype.kind in "fc" else np.float64
+    )
+    # Bound the two temporary arrays while preserving the RNG and reduction order.
+    batch = max(
+        1, min(2000, (8 << 20) // (max(1, len(values)) * (8 + values.itemsize)))
+    )
+    for start in range(0, len(means), batch):
+        stop = min(start + batch, len(means))
+        indices = rng.integers(0, len(values), size=(stop - start, len(values)))
+        means[start:stop] = values[indices].mean(axis=1)
     return float(np.quantile(means, 0.025)), float(np.quantile(means, 0.975))
 
 
@@ -356,10 +370,8 @@ def run_final(
             scenario_id=scenario,
             effect_scale=effect_scale,
         )
-        features_by_method = {
-            method: diagnostic_features(world, method) for method in METHODS
-        }
-        selection = selector.select(features_by_method)
+        method_features = features_by_method(world, METHODS)
+        selection = selector.select(method_features)
         committed_selection_hash = canonical_hash(
             asdict(selection) | {"world_id": world_id}
         )
@@ -405,7 +417,7 @@ def run_final(
                     world_id=world_id,
                     truth=truth,
                     estimate=estimate,
-                    diagnostics=features_by_method[method_id],
+                    diagnostics=method_features[method_id],
                 )
             )
         selected_error = (
