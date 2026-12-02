@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 import numpy as np
 
 from geocausal.dgp import ObservedWorld
 
 
-def diagnostic_features(world: ObservedWorld, method_id: str) -> dict[str, float]:
+def _world_features(world: ObservedWorld) -> dict[str, float]:
     outcomes, _, assigned = world.pre_treatment_view()
     outcomes = outcomes.copy()
     medians = np.nanmedian(outcomes, axis=1)
@@ -69,8 +71,25 @@ def diagnostic_features(world: ObservedWorld, method_id: str) -> dict[str, float
         "geo_leverage": float(
             outcomes.mean(axis=1).max() / max(outcomes.mean(axis=1).sum(), 1)
         ),
+    }
+
+
+def _method_features(common: dict[str, float], method_id: str) -> dict[str, float]:
+    return {
+        **common,
         "method_is_tbr": float(method_id == "independent_tbr"),
         "method_is_did": float(method_id == "independent_did"),
         "method_is_ridge_sc": float(method_id == "independent_ridge_sc"),
         "method_is_simplex_sc": float(method_id == "independent_simplex_sc"),
     }
+
+
+def diagnostic_features(world: ObservedWorld, method_id: str) -> dict[str, float]:
+    return _method_features(_world_features(world), method_id)
+
+
+def features_by_method(
+    world: ObservedWorld, methods: Iterable[str]
+) -> dict[str, dict[str, float]]:
+    common = _world_features(world)
+    return {method: _method_features(common, method) for method in methods}
