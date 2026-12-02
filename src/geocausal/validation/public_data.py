@@ -16,7 +16,8 @@ def _read_source(root: Path, source_id: str) -> pd.DataFrame:
     staged = sorted((root / "data" / "staged" / source_id).glob("*.csv"))
     raw = sorted((root / "data" / "raw" / source_id).glob("*.csv"))
     path = (staged or raw)[0]
-    first = path.read_text(encoding="utf-8", errors="ignore").splitlines()[0]
+    with path.open(encoding="utf-8", errors="ignore") as source:
+        first = source.readline().splitlines()[0]
     separator = ";" if first.count(";") > first.count(",") else ","
     return pd.read_csv(path, sep=separator)
 
