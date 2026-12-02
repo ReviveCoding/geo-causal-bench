@@ -22,6 +22,10 @@ results, reports, claim ledger, and reproducibility audit. E21 is optional.
 
 ## Progress
 
+- 2026-12-02. Public CSV validation now reads one header line before pandas
+  loads the panel. Comma and semicolon selection, empty-file handling and
+  staged-file preference were checked on local fixtures.
+
 - [x] 2026-09-10T00:20Z Read `_preflight/RUN_CONTEXT.md` and inspected
   `.codex-wsl-env.sh`; attempted required `AGENTS.md` read and established it
   was absent.
