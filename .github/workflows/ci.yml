@@ -88,10 +88,8 @@ jobs:
     name: R syntax and compatibility-pin integrity
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out complete audit history
+      - name: Check out the current revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
       - name: Set up R
         uses: r-lib/actions/setup-r@465b7d8e732ca3921382b1674c59bada9cbf3399 # v2
         with:

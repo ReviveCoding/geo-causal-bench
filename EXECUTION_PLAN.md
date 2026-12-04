@@ -22,6 +22,8 @@ results, reports, claim ledger, and reproducibility audit. E21 is optional.
 
 ## Progress
 
+- 2026-12-04. Limited the R integrity job to a shallow checkout. Its 13 script parses and compatibility-pin checks read only files in the checked-out revision.
+
 - 2026-12-02. Public CSV validation now reads one header line before pandas
   loads the panel. Comma and semicolon selection, empty-file handling and
   staged-file preference were checked on local fixtures.
