@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import urllib.request
 from datetime import UTC, datetime
@@ -11,8 +12,11 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
 OUTPUT = PROJECT / "evidence" / "geolift_compatibility" / "source"
-AUGSYNTH = Path("/home/bjw-0/.cache/geo-causal-bench/geolift-compat/upstream/augsynth")
-GEOLIFT = Path("/home/bjw-0/.cache/geo-causal-bench/geolift-compat/upstream/GeoLift")
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+SCRATCH = Path(os.environ.get("GEOCAUSAL_SCRATCH") or CACHE / "geo-causal-bench")
+UPSTREAM = SCRATCH / "geolift-compat" / "upstream"
+AUGSYNTH = UPSTREAM / "augsynth"
+GEOLIFT = UPSTREAM / "GeoLift"
 CURRENT = "7e70072232fe75057aa8b5d7af08c7e1aef53ae8"
 PINNED = "65c5a6f34f4e4a8b1011182fe12309ef022d992f"
 FIRST_BAD = "bdc0b808103ffa7cf63ba0661f1ee2adb10eba3c"

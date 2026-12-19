@@ -1,7 +1,7 @@
 # Repository Operating Instructions
 
 This repository is governed by `EXECUTION_PLAN.md`. Read it together with
-`_preflight/RUN_CONTEXT.md` and `.codex-wsl-env.sh` before changing code or
+`_preflight/RUN_CONTEXT.md` and `.wsl-env.sh` before changing code or
 running scientific workloads.
 
 ## Execution discipline
@@ -11,7 +11,7 @@ running scientific workloads.
   transition, failure, or interruption.
 - Treat E00--E20 as mandatory. E21 is optional and cannot block completion.
 - Use WSL2 Ubuntu as the primary GeoX/JAX scientific runtime and source
-  `.codex-wsl-env.sh` first. Use one GPU queue and never claim multi-GPU work.
+  `.wsl-env.sh` first. Use one GPU queue and never claim multi-GPU work.
 - Keep randomized Track A and observational Track B estimands, evidence, and
   result families separate.
 - Enforce the pre-treatment and hidden-truth boundaries in code, schemas,

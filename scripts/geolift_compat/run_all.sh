@@ -2,7 +2,7 @@
 set -euo pipefail
 
 project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-source "$project_root/.codex-wsl-env.sh"
+source "$project_root/.wsl-env.sh"
 compatibility_library="${GEOCAUSAL_SCRATCH}/geolift-compat/pinned/library"
 dependency_library="${GEOCAUSAL_SCRATCH}/geolift-compat/pinned/dependencies"
 core_library="$(Rscript -e 'cat(.libPaths()[1])')"

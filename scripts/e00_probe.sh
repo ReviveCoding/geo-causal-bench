@@ -3,7 +3,7 @@ set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_dir"
-source .codex-wsl-env.sh
+source .wsl-env.sh
 
 printf 'distro=%s\n' "$(. /etc/os-release && printf '%s' "$PRETTY_NAME")"
 printf 'kernel=%s\n' "$(uname -r)"
