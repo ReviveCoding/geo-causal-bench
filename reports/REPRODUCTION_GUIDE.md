@@ -4,7 +4,7 @@ From WSL Ubuntu 22.04:
 
 ```bash
 cd <repo-root>
-source .codex-wsl-env.sh
+source .wsl-env.sh
 python -m geocausal.cli pipeline --resume
 ruff format --check src tests scripts
 ruff check src tests scripts

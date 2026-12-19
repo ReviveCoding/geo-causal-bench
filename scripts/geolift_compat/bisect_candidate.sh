@@ -2,8 +2,9 @@
 set -u
 
 repo="${1:?usage: bisect_candidate.sh AUGSYNTH_REPO}"
-project="/mnt/c/Users/bjw-0/Downloads/geo-causal-bench"
-scratch="/home/bjw-0/.cache/geo-causal-bench/geolift-compat"
+project="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)" || exit 1
+source "$project/.wsl-env.sh" || exit 1
+scratch="$GEOCAUSAL_SCRATCH/geolift-compat"
 commit="$(git -C "$repo" rev-parse HEAD)"
 candidate_lib="$scratch/candidate-libs/$commit"
 dependency_lib="$scratch/dependencies"

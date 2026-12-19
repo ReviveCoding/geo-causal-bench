@@ -2,7 +2,7 @@
 set -euo pipefail
 
 source_root="$(git rev-parse --show-toplevel)"
-source "$source_root/.codex-wsl-env.sh"
+source "$source_root/.wsl-env.sh"
 clean_parent="/tmp/geo-causal-bench-publication-clean-clones"
 mkdir -p "$clean_parent"
 clean_root="$(mktemp -d "$clean_parent/run-XXXXXX")"

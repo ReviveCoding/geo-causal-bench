@@ -29,7 +29,7 @@ results, reports, claim ledger, and reproducibility audit. E21 is optional.
   staged-file preference were checked on local fixtures.
 
 - [x] 2026-09-10T00:20Z Read `_preflight/RUN_CONTEXT.md` and inspected
-  `.codex-wsl-env.sh`; attempted required `AGENTS.md` read and established it
+  `.wsl-env.sh`; attempted required `AGENTS.md` read and established it
   was absent.
 - [x] 2026-09-10T00:23Z Inspected initial Git state: unborn `main`, with only
   host-preflight files untracked.
@@ -135,7 +135,7 @@ Protocol 002 and `GEOLIFT-COMPAT-001` Git objects remain unchanged.
 
 - 2026-09-10: The repository had no root `AGENTS.md`; the required read failed
   with `Cannot find path 'AGENTS.md'`.
-- 2026-09-10: `.codex-wsl-env.sh` exports correct cache variables but its
+- 2026-09-10: `.wsl-env.sh` exports correct cache variables but its
   generated `mkdir -p` block contains four literal `"\\"` targets. This must
   be repaired before sourcing it for WSL work.
 - 2026-09-10: Git is an unborn `main` branch. No prior scientific identity or
@@ -349,7 +349,7 @@ Next legal action: `PUSH_METADATA_CLOSURE_AND_VERIFY_FINAL_GREEN_RUN`.
 The canonical Windows repository is
 `C:\Users\bjw-0\Downloads\geo-causal-bench`; WSL sees it at
 `/mnt/c/Users/bjw-0/Downloads/geo-causal-bench`. WSL Ubuntu 22.04 is the
-primary JAX CUDA and Meridian GeoX runtime. `.codex-wsl-env.sh` defines the
+primary JAX CUDA and Meridian GeoX runtime. `.wsl-env.sh` defines the
 single visible GPU and puts high-churn caches in WSL ext4. The host reports one
 NVIDIA GeForce RTX 4090 Laptop GPU. E00 empirically qualified JAX CUDA and
 XGBoost on that device; no multi-GPU computation occurred.
@@ -425,7 +425,7 @@ verifier. Write the auditable final receipt and current retrospective.
 
 ## Concrete Steps
 
-1. Patch and shell-check `.codex-wsl-env.sh`; source it in every WSL scientific
+1. Patch and shell-check `.wsl-env.sh`; source it in every WSL scientific
    command (`wsl -d Ubuntu-22.04 -- bash -lc 'cd ... && source ... && ...'`).
 2. Scaffold installable package, schemas, typed configs, atomic artifact store,
    hashing, structured logs, phase receipts, and resumable CLI.

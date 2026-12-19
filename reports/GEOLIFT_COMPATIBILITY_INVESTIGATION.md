@@ -121,7 +121,7 @@ library or an installed upstream package in place:
 
 ```bash
 cd /mnt/c/Users/bjw-0/Downloads/geo-causal-bench
-source .codex-wsl-env.sh
+source .wsl-env.sh
 bash scripts/geolift_compat/run_all.sh
 ```
 
